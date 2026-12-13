@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import '@fontsource/anton' // font tebal condensed untuk judul dan angka
 import selSrc from '../assets/hero/sel.webp' // gambar sel darah yang sama dengan hero beranda
+import './gerak.css'
 
 /**
  * Poster "Stok Darah" (gaya ilustrasi) untuk Beranda dan Dashboard.
@@ -72,6 +73,76 @@ function Latar() {
   )
 }
 
+const kurangiGerak = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Angka yang menghitung naik/turun menuju nilai baru. */
+function Angka({ nilai, aktif }) {
+  const [tampil, setTampil] = useState(0)
+  const terakhir = useRef(0)
+
+  useEffect(() => {
+    if (!aktif) return
+    const dari = terakhir.current
+    const durasi = kurangiGerak() ? 0 : 1100
+    let raf = 0
+    let mulai = null
+    const langkah = (t) => {
+      mulai ??= t
+      const p = durasi ? Math.min(1, (t - mulai) / durasi) : 1
+      terakhir.current = Math.round(dari + (nilai - dari) * (1 - (1 - p) ** 3))
+      setTampil(terakhir.current)
+      if (p < 1) raf = requestAnimationFrame(langkah)
+    }
+    raf = requestAnimationFrame(langkah)
+    return () => cancelAnimationFrame(raf)
+  }, [nilai, aktif])
+
+  return tampil
+}
+
+/**
+ * Kantong berayun seperti digantung: tiap gulungan halaman memberi dorongan,
+ * lalu ayunannya mereda sendiri (efek pegas). Pusat ayun = cincin gantungan.
+ */
+function useAyunan(ref, aktif, jumlah) {
+  useEffect(() => {
+    if (!aktif || kurangiGerak()) return
+    const kantong = [...ref.current.querySelectorAll('[data-ayun]')].map((el, i) => ({
+      el,
+      sudut: 0,
+      laju: (i % 2 ? -1 : 1) * 1.1, // dorongan awal saat pertama terlihat
+      pegas: 0.01 + (i % 3) * 0.002, // tiap kantong sedikit beda irama
+    }))
+    let raf = 0
+    let yLalu = window.scrollY
+
+    const tick = () => {
+      raf = 0
+      let bergerak = false
+      for (const k of kantong) {
+        k.laju = (k.laju - k.sudut * k.pegas) * 0.97
+        k.sudut = Math.max(-14, Math.min(14, k.sudut + k.laju))
+        k.el.setAttribute('transform', `rotate(${k.sudut} 80 14)`)
+        if (Math.abs(k.sudut) > 0.05 || Math.abs(k.laju) > 0.05) bergerak = true
+      }
+      if (bergerak) raf = requestAnimationFrame(tick)
+    }
+    const saatGulung = () => {
+      const dorong = Math.max(-60, Math.min(60, window.scrollY - yLalu)) * 0.022
+      yLalu = window.scrollY
+      kantong.forEach((k, i) => (k.laju += dorong * (1 - (i % 4) * 0.12)))
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    raf = requestAnimationFrame(tick)
+    window.addEventListener('scroll', saatGulung, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', saatGulung)
+      cancelAnimationFrame(raf)
+    }
+  }, [ref, aktif, jumlah])
+}
+
 /** Satu kantong darah. Tinggi cairan = stok / KAPASITAS, bergerak halus lewat CSS transition. */
 function Kantong({ kode, stok, status, siap }) {
   const id = useId().replace(/:/g, '')
@@ -88,6 +159,7 @@ function Kantong({ kode, stok, status, siap }) {
         </clipPath>
       </defs>
       <ellipse cx="80" cy="226" rx="58" ry="8" fill={GELAP} opacity="0.35" />
+      <g data-ayun>
       <rect x="68" y="186" width="24" height="34" rx="8" fill={KREM} stroke={GELAP} strokeWidth="5" />
       <rect x="22" y="44" width="116" height="144" rx="26" fill={KREM} stroke={GELAP} strokeWidth="5" />
 
@@ -97,8 +169,10 @@ function Kantong({ kode, stok, status, siap }) {
           {stok > 0 && (
             <>
               <rect x="22" y="0" width="116" height="190" fill={MERAH_ISI} />
-              <path d="M22 0 q14 -9 29 0 t29 0 t29 0 t29 0 V10 H22z" fill={MERAH_ISI} />
-              <path d="M22 14 q14 -6 29 0 t29 0 t29 0 t29 0" stroke={GELOMBANG} strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+              <g className="ombak">
+                <path d="M-36 0 q14.5 -9 29 0 t29 0 t29 0 t29 0 t29 0 t29 0 t29 0 V10 H-36z" fill={MERAH_ISI} />
+                <path d="M-36 14 q14.5 -6 29 0 t29 0 t29 0 t29 0 t29 0 t29 0 t29 0" stroke={GELOMBANG} strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+              </g>
             </>
           )}
         </g>
@@ -111,11 +185,12 @@ function Kantong({ kode, stok, status, siap }) {
       <text x="80" y="120" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize="32" fill={MERAH}>{kode}</text>
 
       {menipis && (
-        <g>
+        <g className="peringatan">
           <circle cx="132" cy="44" r="17" fill={GELAP} stroke={KREM} strokeWidth="3.5" />
           <text x="132" y="51" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize="22" fill={KREM}>!</text>
         </g>
       )}
+      </g>
     </svg>
   )
 }
@@ -125,17 +200,30 @@ const LABEL = { AMAN: 'AMAN', MENIPIS: 'MENIPIS', KOSONG: 'KOSONG' }
 export default function StokPoster({ stok = [], total = 0, menipis = 0, animasiAwal = true, bisaDiklik = true }) {
   const navigate = useNavigate()
   const [siap, setSiap] = useState(!animasiAwal)
+  const akarRef = useRef(null)
 
+  // animasi baru dimulai saat poster benar-benar terlihat di layar
   useEffect(() => {
-    const t = requestAnimationFrame(() => setSiap(true)) // memicu animasi isi kantong naik saat pertama tampil
-    return () => cancelAnimationFrame(t)
+    const pengamat = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSiap(true)
+          pengamat.disconnect()
+        }
+      },
+      { threshold: 0.3 },
+    )
+    pengamat.observe(akarRef.current)
+    return () => pengamat.disconnect()
   }, [])
+
+  useAyunan(akarRef, siap, stok.length)
 
   const kolom = 1440 / Math.max(stok.length, 1)
   const skala = 1.1875
 
   return (
-    <section aria-label="Stok per golongan darah" className="overflow-x-auto bg-[#70100f]">
+    <section ref={akarRef} aria-label="Stok per golongan darah" className="overflow-x-auto bg-[#70100f]">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[900px] select-none" role="group">
         <defs>
           <clipPath id="poster-bulat"><rect width={W} height={H} /></clipPath>
@@ -156,6 +244,7 @@ export default function StokPoster({ stok = [], total = 0, menipis = 0, animasiA
           <rect width={W} height={TINGGI_FADE} fill="url(#poster-fade-atas)" />
 
           {/* ===== kepala poster ===== */}
+          <g className={siap ? 'masuk-kiri' : 'tunggu'}>
           <g transform="translate(80 50) scale(0.8)">
             <path d="M12 2c5 6 9 10.5 9 15a9 9 0 0 1-18 0c0-4.5 4-9 9-15z" fill={KREM} stroke={GELAP} strokeWidth="2.5" />
           </g>
@@ -165,12 +254,15 @@ export default function StokPoster({ stok = [], total = 0, menipis = 0, animasiA
           <text x="80" y="218" fontFamily={FONT_TEKS} fontSize="18" fontWeight="600" fill={TEKS_LEMBUT}>
             Kantong yang belum kedaluwarsa · diperbarui otomatis tiap 10 detik
           </text>
+          </g>
 
           {/* kartu total */}
+          <g className={siap ? 'pop' : 'tunggu'}>
           <rect x="1336" y="64" width="190" height="126" rx="22" fill={GELAP} />
           <rect x="1330" y="58" width="190" height="126" rx="22" fill={KREM} stroke={GELAP} strokeWidth="4.5" />
-          <text x="1425" y="130" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize="64" fill={MERAH}>{total}</text>
+          <text x="1425" y="130" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize="64" fill={MERAH}><Angka nilai={total} aktif={siap} /></text>
           <text x="1425" y="162" textAnchor="middle" fontFamily={FONT_TEKS} fontSize="11.5" fontWeight="700" letterSpacing="1.8" fill={MERAH}>KANTONG TERSEDIA</text>
+          </g>
 
           {/* pil jumlah golongan menipis */}
           {menipis > 0 ? (
@@ -204,10 +296,12 @@ export default function StokPoster({ stok = [], total = 0, menipis = 0, animasiA
                 onKeyDown={bisaDiklik ? (e) => (e.key === 'Enter' || e.key === ' ') && buka() : undefined}
                 className={bisaDiklik ? 'cursor-pointer outline-none transition-transform duration-200 hover:-translate-y-1.5 focus-visible:-translate-y-1.5' : undefined}
               >
+                <g className={siap ? 'jatuh' : 'tunggu'} style={{ animationDelay: `${i * 90}ms` }}>
                 <g transform={`translate(${-80 * skala} 262) scale(${skala})`}>
                   <Kantong kode={g.kode} stok={g.stok} status={g.status} siap={siap} />
                 </g>
-                <text x="0" y="602" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize={UKURAN_ANGKA} fill={KREM}>{g.stok}</text>
+                <text x="0" y="602" textAnchor="middle" fontFamily={FONT_JUDUL} fontSize={UKURAN_ANGKA} fill={KREM}><Angka nilai={g.stok} aktif={siap} /></text>
+                </g>
               </g>
             )
           })}

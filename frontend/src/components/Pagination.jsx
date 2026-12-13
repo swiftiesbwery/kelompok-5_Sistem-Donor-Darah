@@ -19,13 +19,13 @@ export default function Pagination({ meta, onChange, satuan = 'data' }) {
   const { page, limit, total, totalPages } = meta
   const dari = (page - 1) * limit + 1
   const sampai = Math.min(page * limit, total)
-  const dasar = 'grid size-11 place-items-center rounded-xl border text-[15px] font-medium transition'
-  const kelasTombol = `${dasar} border-stone-200 bg-white hover:border-darah-300 disabled:opacity-40 disabled:hover:border-stone-200`
-  const kelasAktif = `${dasar} border-darah-600 bg-darah-600 font-bold text-white`
+  const dasar = 'grid size-10 place-items-center rounded-xl border text-[15px] font-medium transition'
+  const kelasTombol = `${dasar} border-white/25 bg-white/10 text-white hover:bg-white/20 disabled:opacity-40 disabled:hover:bg-white/10`
+  const kelasAktif = `${dasar} border-[#fbf0ec] bg-[#fbf0ec] font-bold text-[#7a1513]`
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-stone-100 px-6 py-4 sm:flex-row">
-      <p className="text-sm text-stone-500">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-white/15 px-6 py-4 sm:flex-row">
+      <p className="text-sm text-white/65">
         Menampilkan {dari} sampai {sampai} dari {total} {satuan}
       </p>
       <nav className="flex items-center gap-2" aria-label="Halaman">
@@ -34,7 +34,7 @@ export default function Pagination({ meta, onChange, satuan = 'data' }) {
         </button>
         {nomorHalaman(page, totalPages).map((n, i) =>
           n === '…' ? (
-            <span key={`titik-${i}`} className="px-1 text-stone-400">…</span>
+            <span key={`titik-${i}`} className="px-1 text-white/50">…</span>
           ) : (
             <button
               key={n}
