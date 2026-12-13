@@ -174,3 +174,150 @@ h1, h2, h3, h4 {
   .kedip { opacity: 0.9; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* =====================================================================
+   TEMA KACA: area petugas (dashboard, permintaan, stok, pendonor, donasi)
+   Latar marun bermotif sel darah + kartu kaca buram, banner & kantong gaya poster.
+   Semua aturan di bawah hanya aktif di dalam elemen ber-class "tema-kaca"
+   (dipasang di AdminLayout), jadi halaman publik tidak terpengaruh.
+   ===================================================================== */
+
+/* Kartu kaca buram */
+@utility kaca {
+  @apply rounded-[22px] border border-white/20 bg-white/[0.09] backdrop-blur-md;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Huruf poster (Anton). Memakai class biasa (bukan @utility) supaya menang atas aturan h1–h4 di atas */
+.font-poster {
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+}
+.judul-poster {
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #f6eadf;
+  text-shadow: 3px 3px 0 #3a0b08;
+}
+
+.tema-kaca {
+  color: #f6eadf;
+
+  /* Warna netral dibalik jadi terang supaya kelas text-stone-*, border-stone-*, bg-stone-* terbaca di latar gelap */
+  --color-tinta: #f6eadf;
+  --color-stone-900: #ffffff;
+  --color-stone-800: #fbf0ec;
+  --color-stone-700: #f6eadf;
+  --color-stone-600: #ecd3ce;
+  --color-stone-500: #e0c2bc;
+  --color-stone-400: rgba(246, 234, 223, 0.55);
+  --color-stone-300: rgba(255, 255, 255, 0.28);
+  --color-stone-200: rgba(255, 255, 255, 0.2);
+  --color-stone-100: rgba(255, 255, 255, 0.1);
+  --color-stone-50: rgba(255, 255, 255, 0.06);
+}
+
+/* Kartu lama (halaman yang belum didesain ulang) ikut jadi kaca */
+.tema-kaca .kartu {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Isian formulir */
+.tema-kaca .input-dasar {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  color-scheme: dark;
+}
+.tema-kaca .input-dasar::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+.tema-kaca .input-dasar:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+}
+.tema-kaca select option {
+  background: #4a0f0e;
+  color: #fff;
+}
+
+/* Tombol */
+.tema-kaca .tombol-utama {
+  background-image: none;
+  background-color: #fbf0ec;
+  color: #7a1513;
+  border-radius: 999px;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.55);
+}
+.tema-kaca .tombol-utama:hover {
+  background-image: none;
+  background-color: #fff;
+}
+.tema-kaca .tombol-garis {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+  border-radius: 999px;
+}
+.tema-kaca .tombol-garis:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Teks & latar bernuansa merah dibuat terang/transparan */
+.tema-kaca .text-darah-600,
+.tema-kaca .text-darah-700,
+.tema-kaca .text-darah-800,
+.tema-kaca .text-darah-900 {
+  color: #ffc4bb;
+}
+.tema-kaca .bg-darah-50,
+.tema-kaca .bg-darah-50\/30,
+.tema-kaca .bg-darah-50\/40,
+.tema-kaca .bg-darah-50\/50,
+.tema-kaca .bg-darah-50\/60 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.tema-kaca .bg-darah-100 {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.tema-kaca .bg-darah-700 {
+  background-color: #c8443f;
+}
+.tema-kaca .border-darah-100,
+.tema-kaca .border-darah-200,
+.tema-kaca .border-darah-300 {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.tema-kaca .border-t-darah-600 {
+  border-top-color: #fff;
+}
+.tema-kaca .hover\:bg-darah-50\/30:hover,
+.tema-kaca .hover\:bg-darah-50\/40:hover,
+.tema-kaca .hover\:bg-darah-50:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Lencana status: pastel diganti versi transparan */
+.tema-kaca .bg-amber-100 { background-color: rgba(255, 226, 150, 0.2); }
+.tema-kaca .text-amber-800,
+.tema-kaca .text-amber-700 { color: #ffeab5; }
+.tema-kaca .bg-blue-100 { background-color: rgba(170, 195, 250, 0.22); }
+.tema-kaca .text-blue-800,
+.tema-kaca .text-blue-700 { color: #d3defa; }
+.tema-kaca .bg-green-100,
+.tema-kaca .bg-green-50 { background-color: rgba(150, 225, 175, 0.2); }
+.tema-kaca .text-green-800,
+.tema-kaca .text-green-900,
+.tema-kaca .text-green-700 { color: #c4f2d2; }
+.tema-kaca .border-green-200 { border-color: rgba(150, 225, 175, 0.35); }
+.tema-kaca .bg-orange-100 { background-color: rgba(255, 190, 130, 0.22); }
+.tema-kaca .text-orange-800 { color: #ffd9b3; }
+
+/* Animasi dimatikan bila pengguna memilih "kurangi gerakan" (kelas melayang/ayun sudah ditangani di atas) */

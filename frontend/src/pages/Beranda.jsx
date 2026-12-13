@@ -4,6 +4,7 @@ import { api } from '../lib/api.js'
 import StokPoster from '../components/StokPoster.jsx'
 import HeroDonor from '../components/HeroDonor.jsx'
 import { ErrorAlert, Loading } from '../components/StateViews.jsx'
+import '../components/gerak.css'
 
 const INTERVAL_MS = 10000
 
@@ -50,6 +51,7 @@ function Muncul({ delay = 0, className = '', children }) {
   return (
     <div
       ref={ref}
+      data-tampil={tampil}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition duration-700 ease-out motion-reduce:transition-none ${
         tampil ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100'
@@ -225,8 +227,8 @@ export default function Beranda() {
             {LANGKAH.map((l, i) => (
               <Muncul key={l.judul} delay={200 + i * 150}>
                 <div
-                  className="text-[88px] leading-none"
-                  style={{ fontFamily: FONT_JUDUL, color: KREM, textShadow: `4px 4px 0 ${GELAP}` }}
+                  className="goyang w-fit origin-bottom text-[88px] leading-none"
+                  style={{ fontFamily: FONT_JUDUL, color: KREM, textShadow: `4px 4px 0 ${GELAP}`, animationDelay: `${500 + i * 250}ms` }}
                 >
                   {i + 1}
                 </div>
@@ -251,10 +253,11 @@ export default function Beranda() {
                 </p>
               </div>
               <ul className="grid gap-2 sm:grid-cols-2">
-                {SYARAT.map((s) => (
+                {SYARAT.map((s, i) => (
                   <li
                     key={s}
-                    className="rounded-xl border-2 border-[#3A0B08] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3A0B08]"
+                    style={{ animationDelay: `${400 + i * 150}ms` }}
+                    className="satu-satu rounded-xl border-2 border-[#3A0B08] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#3A0B08]"
                   >
                     {s}
                   </li>
