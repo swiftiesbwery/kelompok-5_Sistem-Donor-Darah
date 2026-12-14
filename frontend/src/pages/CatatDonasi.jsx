@@ -86,65 +86,65 @@ export default function CatatDonasi() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Catat Donasi</h1>
-        <p className="mt-2 text-stone-600">Setiap donasi menghasilkan satu kantong baru yang langsung masuk stok (masa simpan 35 hari).</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-white">Catat Donasi</h1>
+        <p className="mt-2 text-white/70">Setiap donasi menghasilkan satu kantong baru yang langsung masuk stok (masa simpan 35 hari).</p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <form onSubmit={kirim} noValidate className="space-y-6">
           {sukses && (
-            <div className="flex items-start gap-4 rounded-2xl border border-green-200 bg-green-50 p-5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-600 text-white"><Icon name="check" className="size-5" strokeWidth={2.5} /></span>
+            <div className="flex items-start gap-4 rounded-2xl border border-green-300/30 bg-green-400/15 p-5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-green-500 text-white"><Icon name="check" className="size-5" strokeWidth={2.5} /></span>
               <div>
-                <p className="font-bold text-green-900">Donasi {sukses.kode} dari {sukses.pendonor} tersimpan</p>
-                <p className="text-green-900">
-                  Kantong <b>{sukses.kantong.kode}</b> ({sukses.kantong.golongan}, {sukses.kantong.volumeMl} ml) masuk stok, kedaluwarsa {formatTanggal(sukses.kantong.tanggalKedaluwarsa)}.
+                <p className="font-bold text-green-50">Donasi {sukses.kode} dari {sukses.pendonor} tersimpan</p>
+                <p className="text-green-100">
+                  Kantong <b className="text-white">{sukses.kantong.kode}</b> ({sukses.kantong.golongan}, {sukses.kantong.volumeMl} ml) masuk stok, kedaluwarsa {formatTanggal(sukses.kantong.tanggalKedaluwarsa)}.
                 </p>
               </div>
             </div>
           )}
           {pesan && <ErrorAlert error={pesan} judul="Donasi belum tersimpan" />}
 
-          <section className="kartu space-y-4 p-6">
-            <h2 className="text-lg font-bold">1. Pilih pendonor</h2>
+          <section className="kaca space-y-4 p-6">
+            <h2 className="text-lg font-extrabold text-white">1. Pilih pendonor</h2>
             {pendonor ? (
-              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-darah-100 bg-darah-50/50 p-4">
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/20 bg-white/10 p-4">
                 <GolonganChip kode={pendonor.golongan} />
                 <div className="flex-1">
-                  <p className="font-bold">{pendonor.nama}</p>
-                  <p className="text-sm text-stone-600">
+                  <p className="font-bold text-white">{pendonor.nama}</p>
+                  <p className="text-sm text-white/65">
                     {pendonor.kode} · {pendonor.umur} th · {pendonor.donasiTerakhir ? `terakhir donor ${formatTanggal(pendonor.donasiTerakhir)}` : 'belum pernah donor'}
                   </p>
                   {!pendonor.layakDonor && (
-                    <p className="mt-1 text-sm font-semibold text-amber-800">Masih masa jeda, bisa donor mulai {formatTanggal(pendonor.bisaDonorLagiPada)}</p>
+                    <p className="mt-1 text-sm font-semibold text-amber-100">Masih masa jeda, bisa donor mulai {formatTanggal(pendonor.bisaDonorLagiPada)}</p>
                   )}
                 </div>
-                <button type="button" className="tombol-hantu text-sm" onClick={() => setPendonor(null)}>Ganti</button>
+                <button type="button" className="tombol-hantu text-sm text-white/80" onClick={() => setPendonor(null)}>Ganti</button>
               </div>
             ) : (
               <div className="relative">
                 <Field error={errors.pendonorId}>
                   <div className="relative">
-                    <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400" />
+                    <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
                     <input className={`${kelasInput(errors.pendonorId)} pl-12`} placeholder="Ketik nama, telepon, atau kode PDN" value={cari} onChange={(e) => setCari(e.target.value)} />
                   </div>
                 </Field>
                 {cari && (
-                  <div className="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-lg">
+                  <div className="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-xl border border-white/20 bg-[#4a0f0e]/95 shadow-xl backdrop-blur-xl">
                     {mencari ? (
                       <Loading teks="Mencari..." className="py-5" />
                     ) : hasilCari.length === 0 ? (
-                      <p className="p-4 text-sm text-stone-500">
-                        Tidak ditemukan. <Link to="/pendonor/baru" className="font-semibold text-darah-700">Tambah pendonor baru</Link>
+                      <p className="p-4 text-sm text-white/65">
+                        Tidak ditemukan. <Link to="/pendonor/baru" className="font-semibold text-[#ffc4bb]">Tambah pendonor baru</Link>
                       </p>
                     ) : (
                       hasilCari.map((p) => (
-                        <button type="button" key={p.id} onClick={() => pilihPendonor(p)} className="flex w-full items-center gap-3 border-b border-stone-100 px-4 py-3 text-left last:border-0 hover:bg-darah-50">
+                        <button type="button" key={p.id} onClick={() => pilihPendonor(p)} className="flex w-full items-center gap-3 border-b border-white/10 px-4 py-3 text-left last:border-0 hover:bg-white/10">
                           <GolonganChip kode={p.golongan} />
                           <span className="flex-1">
-                            <span className="font-semibold">{p.nama}</span> <span className="text-sm text-stone-500">{p.kode}</span>
+                            <span className="font-semibold text-white">{p.nama}</span> <span className="text-sm text-white/60">{p.kode}</span>
                           </span>
-                          <span className={`text-xs font-semibold ${p.layakDonor ? 'text-green-700' : 'text-amber-700'}`}>{p.layakDonor ? 'Boleh donor' : 'Masa jeda'}</span>
+                          <span className={`text-xs font-semibold ${p.layakDonor ? 'text-green-200' : 'text-amber-200'}`}>{p.layakDonor ? 'Boleh donor' : 'Masa jeda'}</span>
                         </button>
                       ))
                     )}
@@ -154,8 +154,8 @@ export default function CatatDonasi() {
             )}
           </section>
 
-          <section className="kartu space-y-5 p-6">
-            <h2 className="text-lg font-bold">2. Hasil pemeriksaan</h2>
+          <section className="kaca space-y-5 p-6">
+            <h2 className="text-lg font-extrabold text-white">2. Hasil pemeriksaan</h2>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Berat badan (kg)" error={errors.beratBadan} hint="Minimal 45 kg">
                 <input type="number" className={kelasInput(errors.beratBadan)} value={form.beratBadan} onChange={ubah('beratBadan')} />
@@ -182,8 +182,8 @@ export default function CatatDonasi() {
           </section>
         </form>
 
-        <section className="kartu h-fit p-6">
-          <h2 className="mb-4 text-lg font-bold">Donasi terbaru</h2>
+        <section className="kaca h-fit p-6">
+          <h2 className="mb-4 text-lg font-extrabold text-white">Donasi terbaru</h2>
           {terbaru === null ? (
             <Loading className="py-8" />
           ) : terbaru.length === 0 ? (
@@ -191,13 +191,13 @@ export default function CatatDonasi() {
           ) : (
             <ul className="space-y-2.5">
               {terbaru.map((d) => (
-                <li key={d.id} className="flex items-center gap-3 rounded-xl bg-darah-50/60 px-4 py-3">
+                <li key={d.id} className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-3">
                   <GolonganChip kode={d.golongan} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{d.pendonor}</p>
-                    <p className="text-xs text-stone-500">{formatTanggalJam(d.tanggal)}{d.petugas ? ` · ${d.petugas}` : ''}</p>
+                    <p className="truncate font-semibold text-white">{d.pendonor}</p>
+                    <p className="text-xs text-white/60">{formatTanggalJam(d.tanggal)}{d.petugas ? ` · ${d.petugas}` : ''}</p>
                   </div>
-                  <span className="text-sm font-semibold text-stone-600">{d.kantong}</span>
+                  <span className="text-sm font-semibold text-white/75">{d.kantong}</span>
                 </li>
               ))}
             </ul>

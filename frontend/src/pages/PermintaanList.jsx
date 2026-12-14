@@ -18,7 +18,7 @@ const URUTAN = [
 function Pilihan({ label, value, onChange, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold tracking-wider text-stone-500 uppercase">{label}</span>
+      <span className="mb-1.5 block text-xs font-semibold tracking-wider text-white/60 uppercase">{label}</span>
       <select className="input-dasar py-3" value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
@@ -92,20 +92,20 @@ export default function PermintaanList() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Permintaan Darah</h1>
-          <p className="mt-2 text-stone-600">Cari, saring, dan proses permintaan dari rumah sakit atau keluarga pasien.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">Permintaan Darah</h1>
+          <p className="mt-2 text-white/70">Cari, saring, dan proses permintaan dari rumah sakit atau keluarga pasien.</p>
         </div>
         <Link to="/permintaan/baru" className="tombol-utama px-6 py-3 text-[17px]">
           <Icon name="plus" className="size-5" /> Permintaan Baru
         </Link>
       </div>
 
-      <section className="kartu space-y-5 p-6">
+      <section className="kaca space-y-5 p-6">
         <div className="grid gap-4 md:grid-cols-[1.7fr_1fr_1fr_1fr]">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold tracking-wider text-stone-500 uppercase">Cari</span>
+            <span className="mb-1.5 block text-xs font-semibold tracking-wider text-white/60 uppercase">Cari</span>
             <div className="relative">
-              <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400" />
+              <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
               <input className="input-dasar py-3 pl-12" placeholder="Kode, nama pemohon, atau rumah sakit" value={kataKunci} onChange={(e) => setKataKunci(e.target.value)} />
             </div>
           </label>
@@ -132,7 +132,7 @@ export default function PermintaanList() {
                 key={s || 'semua'}
                 onClick={() => setFilter({ status: s })}
                 className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
-                  aktif ? 'border-darah-600 bg-darah-600 text-white' : 'border-stone-300 bg-white text-stone-700 hover:border-darah-300'
+                  aktif ? 'border-[#fbf0ec] bg-[#fbf0ec] text-[#7a1513]' : 'border-white/25 text-white/85 hover:border-white/60 hover:bg-white/10'
                 }`}
               >
                 {s ? STATUS_PERMINTAAN[s].label : 'Semua'} ({jumlah})
@@ -142,7 +142,7 @@ export default function PermintaanList() {
         </div>
       </section>
 
-      <section className="kartu overflow-hidden">
+      <section className="kaca overflow-hidden">
         {error ? (
           <ErrorAlert error={error} onRetry={() => setMuatUlang((n) => n + 1)} className="m-6" />
         ) : memuat && !hasil ? (
@@ -157,7 +157,7 @@ export default function PermintaanList() {
           <div className={`overflow-x-auto px-6 pt-2 transition-opacity ${memuat ? 'opacity-50' : ''}`}>
             <table className="w-full min-w-[820px] text-left">
               <thead>
-                <tr className="border-b border-stone-200 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+                <tr className="border-b border-white/20 text-xs font-semibold tracking-wider text-white/60 uppercase">
                   <th className="px-2 py-4">Kode</th>
                   <th className="px-2 py-4">Pemohon</th>
                   <th className="px-2 py-4">Kebutuhan</th>
@@ -167,21 +167,25 @@ export default function PermintaanList() {
               </thead>
               <tbody>
                 {hasil.data.map((p) => (
-                  <tr key={p.id} onClick={() => navigate(`/permintaan/${p.id}`)} className={`cursor-pointer border-b border-stone-100 last:border-0 hover:bg-darah-50/40 ${p.urgent ? 'bg-darah-50/60' : ''}`}>
-                    <td className="px-2 py-4 font-bold text-darah-700">
+                  <tr
+                    key={p.id}
+                    onClick={() => navigate(`/permintaan/${p.id}`)}
+                    className={`cursor-pointer border-b border-white/10 transition last:border-0 hover:bg-white/[0.07] ${p.urgent ? 'bg-white/[0.06]' : ''}`}
+                  >
+                    <td className="px-2 py-4 font-bold text-[#ffc4bb]">
                       {p.kode}
                       {p.urgent && <UrgentBadge className="mt-1 flex w-fit" />}
                     </td>
                     <td className="px-2 py-4">
-                      <p>{p.namaPemohon}</p>
-                      <p className="text-sm text-stone-500">{p.rumahSakit.nama}</p>
+                      <p className="text-white/95">{p.namaPemohon}</p>
+                      <p className="text-sm text-white/60">{p.rumahSakit.nama}</p>
                     </td>
                     <td className="px-2 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         {p.kebutuhan.map((k) => <GolonganChip key={k.golonganId} kode={k.golongan} jumlah={k.jumlah} />)}
                       </div>
                     </td>
-                    <td className="px-2 py-4 text-stone-700">{formatTanggal(p.createdAt)}</td>
+                    <td className="px-2 py-4 text-white/80">{formatTanggal(p.createdAt)}</td>
                     <td className="px-2 py-4"><Badge status={p.status} /></td>
                   </tr>
                 ))}
