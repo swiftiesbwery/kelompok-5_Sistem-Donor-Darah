@@ -7,7 +7,7 @@ const ALUR = ['DIAJUKAN', 'DIVERIFIKASI', 'DIPENUHI', 'SELESAI']
  * Langkah status di halaman detail.
  * Jika DITOLAK, langkah berhenti di status asal penolakan lalu ditambah langkah "Ditolak".
  */
-export default function StatusStepper({ status, ditolakDari }) {
+export default function StatusStepper({ status, ditolakDari, className = 'kartu px-6 py-5 sm:px-8' }) {
   let langkah = ALUR
   let indeksAktif = ALUR.indexOf(status)
   if (status === 'DITOLAK') {
@@ -17,7 +17,7 @@ export default function StatusStepper({ status, ditolakDari }) {
   }
 
   return (
-    <ol className="kartu flex items-center gap-2 overflow-x-auto px-6 py-5 sm:px-8">
+    <ol className={`flex items-center gap-2 overflow-x-auto ${className}`}>
       {langkah.map((s, i) => {
         const lewat = i < indeksAktif || (status === 'SELESAI' && i === indeksAktif)
         const aktif = i === indeksAktif && !lewat
