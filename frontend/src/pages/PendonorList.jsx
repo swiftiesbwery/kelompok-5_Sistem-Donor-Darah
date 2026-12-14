@@ -79,16 +79,16 @@ export default function PendonorList() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Pendonor</h1>
-          <p className="mt-2 text-stone-600">Data pendonor dan kelayakan donor berdasarkan jeda 60 hari.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">Pendonor</h1>
+          <p className="mt-2 text-white/70">Data pendonor dan kelayakan donor berdasarkan jeda 60 hari.</p>
         </div>
         <Link to="/pendonor/baru" className="tombol-utama px-6 py-3"><Icon name="plus" className="size-5" /> Tambah Pendonor</Link>
       </div>
 
-      <section className="kartu overflow-hidden">
-        <div className="grid gap-4 border-b border-stone-100 p-6 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <section className="kaca overflow-hidden">
+        <div className="grid gap-4 border-b border-white/15 p-6 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="relative">
-            <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400" />
+            <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
             <input className="input-dasar pl-12" placeholder="Nama, telepon, atau kode PDN" value={kataKunci} onChange={(e) => setKataKunci(e.target.value)} />
           </div>
           <select className="input-dasar" value={filter.golonganId} onChange={(e) => setFilter({ golonganId: e.target.value })}>
@@ -116,7 +116,7 @@ export default function PendonorList() {
           <div className={`overflow-x-auto px-6 ${memuat ? 'opacity-50' : ''}`}>
             <table className="w-full min-w-[860px] text-left">
               <thead>
-                <tr className="border-b border-stone-200 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+                <tr className="border-b border-white/20 text-xs font-semibold tracking-wider text-white/60 uppercase">
                   <th className="px-2 py-4">Pendonor</th>
                   <th className="px-2 py-4">Golongan</th>
                   <th className="px-2 py-4">Telepon</th>
@@ -127,33 +127,33 @@ export default function PendonorList() {
               </thead>
               <tbody>
                 {hasil.data.map((p) => (
-                  <tr key={p.id} className="border-b border-stone-100 last:border-0 hover:bg-darah-50/30">
+                  <tr key={p.id} className="border-b border-white/10 transition last:border-0 hover:bg-white/[0.06]">
                     <td className="cursor-pointer px-2 py-3.5" onClick={() => navigate(`/pendonor/${p.id}`)}>
-                      <p className="font-semibold">{p.nama}</p>
-                      <p className="text-sm text-stone-500">{p.kode} · {p.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'}, {p.umur} th</p>
+                      <p className="font-semibold text-white">{p.nama}</p>
+                      <p className="text-sm text-white/60">{p.kode} · {p.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'}, {p.umur} th</p>
                     </td>
                     <td className="px-2 py-3.5"><GolonganChip kode={p.golongan} /></td>
-                    <td className="px-2 py-3.5 text-stone-700">{p.telepon}</td>
+                    <td className="px-2 py-3.5 text-white/85">{p.telepon}</td>
                     <td className="px-2 py-3.5">
-                      <p>{p.jumlahDonasi}×</p>
-                      <p className="text-sm text-stone-500">{p.donasiTerakhir ? `terakhir ${formatTanggal(p.donasiTerakhir)}` : 'belum pernah'}</p>
+                      <p className="text-white/90">{p.jumlahDonasi}×</p>
+                      <p className="text-sm text-white/60">{p.donasiTerakhir ? `terakhir ${formatTanggal(p.donasiTerakhir)}` : 'belum pernah'}</p>
                     </td>
                     <td className="px-2 py-3.5">
                       {p.layakDonor ? (
-                        <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Boleh donor</span>
+                        <span className="rounded-full bg-green-300/20 px-3 py-1 text-xs font-semibold text-green-100">Boleh donor</span>
                       ) : (
-                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Mulai {formatTanggal(p.bisaDonorLagiPada)}</span>
+                        <span className="rounded-full bg-amber-300/20 px-3 py-1 text-xs font-semibold text-amber-100">Mulai {formatTanggal(p.bisaDonorLagiPada)}</span>
                       )}
                     </td>
                     <td className="px-2 py-3.5">
                       <div className="flex justify-end gap-1">
                         {p.layakDonor && (
-                          <Link to={`/donasi/baru?pendonorId=${p.id}`} className="tombol-hantu px-2.5 text-sm text-darah-700 hover:bg-darah-50">
+                          <Link to={`/donasi/baru?pendonorId=${p.id}`} className="tombol-hantu px-2.5 text-sm text-[#ffc4bb]">
                             <Icon name="droplet" className="size-4" /> Donor
                           </Link>
                         )}
-                        <Link to={`/pendonor/${p.id}`} className="tombol-hantu px-2.5" aria-label="Ubah"><Icon name="pencil" className="size-4" /></Link>
-                        <button onClick={() => setAkanDihapus(p)} className="tombol-hantu px-2.5 hover:text-darah-700" aria-label="Hapus"><Icon name="trash" className="size-4" /></button>
+                        <Link to={`/pendonor/${p.id}`} className="tombol-hantu px-2.5 text-white/80 hover:text-white" aria-label="Ubah"><Icon name="pencil" className="size-4" /></Link>
+                        <button onClick={() => setAkanDihapus(p)} className="tombol-hantu px-2.5 text-white/80 hover:text-[#ffb4a8]" aria-label="Hapus"><Icon name="trash" className="size-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -166,9 +166,9 @@ export default function PendonorList() {
       </section>
 
       <Modal terbuka={!!akanDihapus} onTutup={() => setAkanDihapus(null)} judul={`Hapus ${akanDihapus?.nama}?`}>
-        <p className="text-stone-600">Pendonor yang sudah memiliki riwayat donasi tidak dapat dihapus (aturan backend).</p>
+        <p className="text-white/75">Pendonor yang sudah memiliki riwayat donasi tidak dapat dihapus (aturan backend).</p>
         <div className="mt-6 flex justify-end gap-3">
-          <button className="tombol-hantu" onClick={() => setAkanDihapus(null)}>Batal</button>
+          <button className="tombol-hantu text-white/80" onClick={() => setAkanDihapus(null)}>Batal</button>
           <button className="tombol-utama" onClick={hapus}>Ya, hapus</button>
         </div>
       </Modal>
