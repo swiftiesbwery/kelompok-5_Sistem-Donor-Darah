@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { useAuth } from '../context/AuthContext.jsx'
+import { berandaPeran, useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 import { ErrorAlert } from '../components/StateViews.jsx'
 import selSrc from '../assets/hero/sel.webp'
@@ -22,7 +22,7 @@ const kelasInputKaca = (error) =>
   }`
 
 export default function Masuk() {
-  const { petugas, login } = useAuth()
+  const { pengguna, login } = useAuth()
   const navigate = useNavigate()
   const lokasi = useLocation()
   const rootRef = useRef(null)
@@ -74,7 +74,15 @@ export default function Masuk() {
     }
   }, [])
 
-  if (petugas) return <Navigate to="/dashboard" replace />
+// Redirect dibedakan menurut peran: petugas ke dashboard, klien ke beranda klien.
+  // Halaman asal (misal /klien/ajukan) hanya dipakai bila cocok dengan perannya.
+  function tujuanSetelahLogin(peran) {
+    const dari = lokasi.state?.dari
+    const dariKlien = dari?.startsWith('/klien') ?? false
+    return dari && dariKlien === (peran === 'KLIEN') ? dari : berandaPeran(peran)
+  }
+
+  if (pengguna) return <Navigate to={tujuanSetelahLogin(pengguna.peran)} replace />
 
   async function kirim(e) {
     e.preventDefault()
@@ -82,9 +90,9 @@ export default function Masuk() {
     setErrors({})
     setPesan('')
     try {
-      await login(form.email, form.password)
-      navigate(lokasi.state?.dari ?? '/dashboard', { replace: true })
-    } catch (err) {
+      const peran = await login(form.email, form.password)
+      navigate(tujuanSetelahLogin(peran), { replace: true })
+     } catch (err) {
       setErrors(err.errors ?? {})
       setPesan(err.message)
     } finally {
@@ -126,8 +134,9 @@ export default function Masuk() {
       </header>
 
       {/* Kartu login kaca tepat di tengah layar */}
-      <main className="relative z-10 flex h-full items-center justify-center px-6 py-20">
-        <div className="kartu-muncul w-full max-w-[540px] rounded-[32px] border border-white/20 bg-white/10 p-8 shadow-[0_30px_60px_-20px_rgba(20,0,0,0.6)] backdrop-blur-xl sm:p-10">
+      {/* flex-col + m-auto: tetap di tengah, tetapi bisa digulir di layar HP yang pendek */}
+      <main className="relative z-10 flex h-full flex-col overflow-y-auto px-6 py-20">
+        <div className="kartu-muncul m-auto w-full max-w-[540px] rounded-[32px] border border-white/20 bg-white/10 p-8 shadow-[0_30px_60px_-20px_rgba(20,0,0,0.6)] backdrop-blur-xl sm:p-10">
           {/* animationDelay membuat isi kartu muncul berurutan setelah kartunya */}
           <h1
             className="isi-muncul text-center font-display text-4xl font-extrabold tracking-tight judul-timbul-kecil sm:text-5xl"
@@ -136,8 +145,15 @@ export default function Masuk() {
             Masuk
           </h1>
           <p className="isi-muncul mt-3 text-center text-lg text-white/80" style={{ animationDelay: '0.35s' }}>
-            Kelola permintaan, stok kantong, dan donasi.
+            Untuk petugas UDD dan klien (rumah sakit / keluarga pasien).
           </p>
+
+          {/* Pesan dari halaman sebelumnya, misal "Anda perlu login/masuk terlebih dahulu" */}
+          {lokasi.state?.pesan && (
+            <p role="status" className="isi-muncul mt-6 rounded-2xl border border-amber-200/40 bg-amber-300/15 px-4 py-3 text-center text-[15px] font-semibold text-amber-100">
+              {lokasi.state.pesan}
+            </p>
+          )}
 
           <form onSubmit={kirim} noValidate className="mt-8 space-y-5">
             {pesan && <ErrorAlert error={pesan} />}
@@ -179,7 +195,9 @@ export default function Masuk() {
               className="isi-muncul rounded-2xl border border-white/15 bg-white/5 p-3.5 text-center text-[15px] text-white/80"
               style={{ animationDelay: '0.75s' }}
             >
-              Akun demo: <b className="text-white">dewi@darahkita.test</b> / <b className="text-white">password123</b>
+              Demo petugas: <b className="text-white">dewi@darahkita.test</b>
+              <br />
+              Demo klien: <b className="text-white">rina@darahkita.test</b> · password <b className="text-white">password123</b>
             </p>
           </form>
         </div>

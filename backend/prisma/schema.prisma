@@ -49,6 +49,21 @@ model Petugas {
   log       LogStatus[]
 }
 
+/// Klien (rumah sakit / keluarga pasien) yang login untuk mengajukan permintaan.
+/// Login memakai halaman yang sama dengan petugas; datanya mengisi formulir otomatis.
+model Klien {
+  id           Int          @id @default(autoincrement())
+  nama         String
+  email        String       @unique
+  password     String // hash bcrypt, bukan password asli
+  telepon      String
+  rumahSakitId Int
+  rumahSakit   RumahSakit   @relation(fields: [rumahSakitId], references: [id])
+  permintaan   Permintaan[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
 /// Kategori: 8 golongan darah (A+, A-, B+, B-, AB+, AB-, O+, O-)
 model GolonganDarah {
   id               Int                @id @default(autoincrement())
@@ -65,6 +80,7 @@ model RumahSakit {
   alamat     String?
   telepon    String?
   permintaan Permintaan[]
+  klien      Klien[]
 }
 
 model Pendonor {
@@ -131,6 +147,8 @@ model Permintaan {
   urgent            Boolean            @default(false) // true = didahulukan di antrian petugas
   status            StatusPermintaan   @default(DIAJUKAN)
   alasanTolak       String?
+  klienId           Int? // diisi jika diajukan lewat akun klien (null = dicatat petugas / data lama)
+  klien             Klien?             @relation(fields: [klienId], references: [id])
   rumahSakit        RumahSakit         @relation(fields: [rumahSakitId], references: [id])
   detail            DetailPermintaan[]
   alokasi           AlokasiKantong[]
@@ -141,6 +159,7 @@ model Permintaan {
   @@index([status])
   @@index([createdAt])
   @@index([urgent, createdAt])
+  @@index([klienId])
 }
 
 /// DETAIL: satu baris per golongan darah yang diminta (A+ x2, O- x1, ...)

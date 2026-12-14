@@ -130,6 +130,36 @@ async function main() {
   cek(donorDobel.status === 422, 'donasi kedua di hari yang sama ditolak')
 
   // ---------------------------------------------------------------
+  judul('SKENARIO KLIEN — wajib login, data formulir terisi dari profil, status permintaan')
+  const tokenPetugas = token
+  token = ''
+  const tanpaLogin = await panggil('POST', '/klien/permintaan', { urgent: false, detail: [{ golonganId: 1, jumlah: 1 }] })
+  cek(tanpaLogin.status === 401, `mengajukan tanpa login ditolak HTTP 401 — "${tanpaLogin.data.message}"`)
+  const publikLama = await panggil('POST', '/permintaan', { namaPemohon: 'Tanpa Login', kontak: '081234567890', rumahSakitId: 1, dibutuhkanSebelum: '2099-01-01', detail: [{ golonganId: 1, jumlah: 1 }] })
+  cek(publikLama.status === 401, 'formulir publik lama (tanpa login) juga ditolak HTTP 401')
+  const loginKlien = await panggil('POST', '/auth/login', { email: 'rina@darahkita.test', password: 'password123' })
+  cek(loginKlien.status === 200 && loginKlien.data.peran === 'KLIEN', 'klien login di endpoint yang sama, peran = KLIEN')
+  token = loginKlien.data.token
+  const halamanPetugas = await panggil('GET', '/permintaan')
+  cek(halamanPetugas.status === 403, 'token klien tidak bisa membuka data petugas (HTTP 403)')
+  const profil = await panggil('GET', '/klien/profil')
+  cek(profil.status === 200 && profil.data.rumahSakit?.id, `profil klien: ${profil.data.nama} · ${profil.data.telepon} · ${profil.data.rumahSakit?.nama}`)
+  const ajuan = await panggil('POST', '/klien/permintaan', { urgent: true, detail: [{ golonganId: 3, jumlah: 2 }] })
+  const pk = ajuan.data.data
+  cek(ajuan.status === 201, `permintaan klien dibuat (${pk?.kode})`)
+  cek(pk?.namaPemohon === profil.data.nama && pk?.kontak === profil.data.telepon && pk?.rumahSakit.id === profil.data.rumahSakit.id, 'nama, kontak, dan rumah sakit terisi otomatis dari profil')
+  const besok = new Date(Date.now() + 86400000)
+  const besokStr = `${besok.getFullYear()}-${String(besok.getMonth() + 1).padStart(2, '0')}-${String(besok.getDate()).padStart(2, '0')}`
+  cek(pk?.urgent === true && String(pk?.dibutuhkanSebelum).startsWith(besokStr), `urgent -> dibutuhkan sebelum besok (${besokStr})`)
+  const status = await panggil('GET', '/klien/permintaan')
+  cek(status.status === 200 && status.data[0]?.id === pk?.id && status.data.every((r) => r.kode), `status permintaan klien: ${status.data.map((r) => `${r.kode} ${r.statusLabel}`).join(', ')}`)
+  const salahIsi = await panggil('POST', '/klien/permintaan', { urgent: false, detail: [{ golonganId: 1, jumlah: 0 }] })
+  cek(salahIsi.status === 400 && salahIsi.data.errors['detail.0.jumlah'], 'jumlah 0 kantong ditolak dengan pesan per field')
+  token = tokenPetugas
+  const dilihatPetugas = await panggil('GET', `/permintaan/${pk?.id}`)
+  cek(dilihatPetugas.status === 200 && dilihatPetugas.data.riwayat[0]?.keterangan === 'Diajukan melalui akun klien', 'permintaan klien masuk ke antrian petugas')
+
+  // ---------------------------------------------------------------
   judul('SKENARIO DASHBOARD — rekap cocok dengan seluruh data (semua halaman)')
   const dash = await panggil('GET', '/dashboard')
   const daftar = await panggil('GET', '/permintaan?limit=8')

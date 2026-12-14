@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import selSrc from '../assets/hero/sel.webp'
 import NotifDonor from '../components/NotifDonor.jsx'
+import TombolAjukan from '../components/TombolAjukan.jsx'
 
 // Syarat utama (sama dengan kotak "Ingin menjadi pendonor?" di homepage).
 // Usia & jeda donor sama dengan aturan backend (rules/konstanta.js)
@@ -195,7 +196,7 @@ export default function SyaratDonor() {
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/85">Cek golongan darah yang sedang dibutuhkan, lalu datang ke Unit Donor Darah terdekat.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link to="/" className="tombol-timbul bg-white text-darah-700">Cek Stok Darah</Link>
-            <Link to="/ajukan" className="tombol-timbul border-2 border-white/80 bg-darah-800/40 text-white">Ajukan Permintaan</Link>
+            <TombolAjukan className="tombol-timbul border-2 border-white/80 bg-darah-800/40 text-white" />
           </div>
         </section>
       </main>

@@ -39,6 +39,33 @@ export const loginSchema = z.object({
   password: z.string({ error: 'Password wajib diisi' }).min(1, 'Password wajib diisi'),
 })
 
+// Daftar kebutuhan darah: dipakai formulir petugas DAN formulir klien
+const detailSchema = z
+  .array(
+    z.object({
+      golonganId: idWajib('Golongan darah'),
+      jumlah: z.coerce
+        .number({ error: 'Jumlah wajib diisi' })
+        .int('Jumlah harus bilangan bulat')
+        .min(1, 'Minimal 1 kantong')
+        .max(MAKS_KANTONG_PER_GOLONGAN, `Maksimal ${MAKS_KANTONG_PER_GOLONGAN} kantong per golongan`),
+    }),
+    { error: 'Kebutuhan darah wajib diisi' },
+  )
+  .min(1, 'Tambahkan minimal satu golongan darah')
+  .max(8, 'Maksimal 8 golongan darah')
+
+// Golongan yang sama tidak boleh muncul dua kali dalam satu permintaan
+function cekGolonganGanda(data, ctx) {
+  const terlihat = new Set()
+  data.detail.forEach((d, i) => {
+    if (terlihat.has(d.golonganId)) {
+      ctx.addIssue({ code: 'custom', path: ['detail', i, 'golonganId'], message: 'Golongan ini sudah dipilih' })
+    }
+    terlihat.add(d.golonganId)
+  })
+}
+
 export const permintaanSchema = z
   .object({
     namaPemohon: teks('Nama pemohon', 3),
@@ -50,31 +77,25 @@ export const permintaanSchema = z
     catatan: teksOpsional(),
     // centang "Urgent" di formulir; tidak dikirim = bukan urgent
     urgent: z.boolean({ error: 'Pilihan urgent tidak valid' }).default(false),
-    detail: z
-      .array(
-        z.object({
-          golonganId: idWajib('Golongan darah'),
-          jumlah: z.coerce
-            .number({ error: 'Jumlah wajib diisi' })
-            .int('Jumlah harus bilangan bulat')
-            .min(1, 'Minimal 1 kantong')
-            .max(MAKS_KANTONG_PER_GOLONGAN, `Maksimal ${MAKS_KANTONG_PER_GOLONGAN} kantong per golongan`),
-        }),
-        { error: 'Kebutuhan darah wajib diisi' },
-      )
-      .min(1, 'Tambahkan minimal satu golongan darah')
-      .max(8, 'Maksimal 8 golongan darah'),
+    detail: detailSchema,
   })
-  .superRefine((data, ctx) => {
-    // Golongan yang sama tidak boleh muncul dua kali dalam satu permintaan
-    const terlihat = new Set()
-    data.detail.forEach((d, i) => {
-      if (terlihat.has(d.golonganId)) {
-        ctx.addIssue({ code: 'custom', path: ['detail', i, 'golonganId'], message: 'Golongan ini sudah dipilih' })
-      }
-      terlihat.add(d.golonganId)
-    })
+  .superRefine(cekGolonganGanda)
+
+// Formulir klien yang sudah login: nama, kontak, dan rumah sakit diambil dari profil,
+// jadi klien cukup memilih urgent atau tidak + golongan darah + jumlah kantong.
+export const permintaanKlienSchema = z
+  .object({
+    urgent: z.boolean({ error: 'Pilihan urgent tidak valid' }).default(false),
+    detail: detailSchema,
   })
+  .superRefine(cekGolonganGanda)
+
+// Profil klien (sumber data isi otomatis formulir permintaan)
+export const profilKlienSchema = z.object({
+  nama: teks('Nama', 3),
+  telepon,
+  rumahSakitId: idWajib('Rumah sakit'),
+})
 
 export const tolakSchema = z.object({
   alasan: teks('Alasan penolakan', 5, 300),

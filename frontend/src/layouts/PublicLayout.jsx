@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import Logo from '../components/Logo.jsx'
 
 export default function PublicLayout() {
-  const { petugas } = useAuth()
+  const { petugas, klien } = useAuth()
   const { pathname } = useLocation()
   const beranda = pathname === '/'
 
@@ -21,10 +21,10 @@ export default function PublicLayout() {
         >
           <Logo />
           <Link
-            to={petugas ? '/dashboard' : '/masuk'}
+            to={petugas ? '/dashboard' : klien ? '/klien' : '/masuk'}
             className={terang ? 'tombol-timbul bg-white px-6 py-2.5 text-darah-700' : 'tombol-utama px-6'}
           >
-            {petugas ? 'Dashboard' : 'Masuk'}
+            {petugas ? 'Dashboard' : klien ? 'Akun Saya' : 'Masuk'}
           </Link>
         </div>
       </header>

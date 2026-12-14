@@ -11,7 +11,7 @@ import { stokPerGolongan, syaratKantongTersedia } from './stokService.js'
 // Bentuk data yang dikirim ke frontend
 // ---------------------------------------------------------------------
 
-const includeRingkas = {
+export const includeRingkas = {
   rumahSakit: { select: { id: true, nama: true } },
   detail: {
     include: { golongan: { select: { id: true, kode: true } } },
@@ -19,7 +19,7 @@ const includeRingkas = {
   },
 }
 
-function bentukRingkas(p) {
+export function bentukRingkas(p) {
   return {
     id: p.id,
     kode: buatKode(PREFIX.permintaan, p.id),
@@ -202,13 +202,13 @@ const dataInduk = (input) => ({
   urgent: input.urgent,
 })
 
-export async function buatPermintaan(input, petugasId = null) {
+export async function buatPermintaan(input, petugasId = null, klienId = null) {
   await cekReferensi(input)
 
   // Induk + detail + log dibuat dalam satu transaksi
   const permintaan = await prisma.$transaction(async (tx) => {
     const p = await tx.permintaan.create({
-      data: { ...dataInduk(input), detail: { create: input.detail } },
+      data: { ...dataInduk(input), klienId, detail: { create: input.detail } },
     })
     await tx.logStatus.create({
       data: {
@@ -216,7 +216,7 @@ export async function buatPermintaan(input, petugasId = null) {
         dariStatus: null,
         keStatus: 'DIAJUKAN',
         petugasId,
-        keterangan: petugasId ? 'Dicatat oleh petugas' : 'Diajukan melalui formulir publik',
+        keterangan: petugasId ? 'Dicatat oleh petugas' : klienId ? 'Diajukan melalui akun klien' : 'Diajukan melalui formulir publik',
       },
     })
     return p

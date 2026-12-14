@@ -4,6 +4,7 @@ import armSrc from '../assets/hero/arm.svg'
 import bagSrc from '../assets/hero/bag.svg'
 import kilauHatiSrc from '../assets/hero/kilau-hati.svg'
 import selSrc from '../assets/hero/sel.webp'
+import TombolAjukan from './TombolAjukan.jsx'
 
 /**
  * Hero beranda: lengan + selang berbentuk hati di atas, kantong darah di tangan di bawah.
@@ -185,9 +186,7 @@ export default function HeroDonor({ stok }) {
           Pantau stok per golongan, ajukan permintaan, dan pastikan setiap kantong teralokasi tanpa ganda.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <Link to="/ajukan" className="tombol-timbul bg-white text-sm text-darah-700">
-            Ajukan Permintaan
-          </Link>
+          <TombolAjukan className="tombol-timbul bg-white text-sm text-darah-700" />
           <Link to="/syarat-donor" className="tombol-timbul border-2 border-white/80 bg-darah-800/40 text-sm text-white">
             Daftar Jadi Pendonor
           </Link>
