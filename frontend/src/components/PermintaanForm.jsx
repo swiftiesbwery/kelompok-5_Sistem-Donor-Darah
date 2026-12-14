@@ -16,11 +16,13 @@ const KOSONG = {
 }
 
 /**
- * Formulir permintaan darah — dipakai di halaman publik (/ajukan) dan halaman petugas
+ * Formulir permintaan darah — dipakai di halaman klien (/klien/ajukan) dan halaman petugas
  * (/permintaan/baru, /permintaan/:id/ubah).
+ * Jika `profil` diisi (klien sudah login), data pemohon diambil dari profil sehingga
+ * klien cukup memilih urgent atau tidak, golongan darah, dan jumlah kantong.
  * Validasi dilakukan di backend; pesan error per field ditampilkan di bawah input.
  */
-export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kirim Permintaan', onBatal }) {
+export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kirim Permintaan', onBatal, profil }) {
   const [form, setForm] = useState(nilaiAwal ?? KOSONG)
   const [opsi, setOpsi] = useState({ golongan: [], rumahSakit: [] })
   const [memuatOpsi, setMemuatOpsi] = useState(true)
@@ -55,12 +57,18 @@ export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kir
     setMengirim(true)
     setErrors({})
     setPesanError('')
+    const detail = form.detail.map((d) => ({ golonganId: d.golonganId ? Number(d.golonganId) : undefined, jumlah: d.jumlah }))
     try {
+      if (profil) {
+        // Klien: nama, kontak, rumah sakit, dan tanggal diisi server dari profil
+        await onSubmit({ urgent: Boolean(form.urgent), detail })
+        return
+      }
       await onSubmit({
         ...form,
         urgent: Boolean(form.urgent),
         rumahSakitId: form.rumahSakitId ? Number(form.rumahSakitId) : undefined,
-        detail: form.detail.map((d) => ({ golonganId: d.golonganId ? Number(d.golonganId) : undefined, jumlah: d.jumlah })),
+        detail,
       })
     } catch (err) {
       setErrors(err.errors ?? {})
@@ -76,10 +84,57 @@ export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kir
 
   const stokGolongan = (id) => opsi.golongan.find((g) => g.id === Number(id))
 
-  return (
+  // Pilihan "Urgent" (dipakai formulir petugas maupun klien)
+  const pilihUrgent = (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${
+        form.urgent ? 'border-darah-700 bg-darah-700 text-white' : 'border-darah-300 bg-darah-50 hover:border-darah-500'
+      }`}
+    >
+      <input
+        type="checkbox"
+        className="mt-1 size-5 shrink-0 accent-white"
+        checked={Boolean(form.urgent)}
+        onChange={(e) => setForm({ ...form, urgent: e.target.checked })}
+      />
+      <span>
+        <span className="block text-lg leading-tight font-bold">Urgent</span>
+        <span className={`mt-1 block text-[13px] leading-snug ${form.urgent ? 'text-white/90' : 'text-stone-600'}`}>
+          Darurat: darah dibutuhkan hari ini atau besok (H-0 sampai H-1). Permintaan didahulukan di antrian petugas.
+          {profil && !form.urgent && ' Tanpa centang ini, darah dicatat dibutuhkan dalam 7 hari.'}
+        </span>
+      </span>
+    </label>
+  )
+
+    return (
     <form onSubmit={kirim} noValidate className="space-y-6">
       {pesanError && <ErrorAlert error={pesanError} judul="Permintaan belum tersimpan" />}
 
+      {profil ? (
+        // Klien sudah login: data pemohon terisi otomatis dari profil (tidak perlu diketik)
+        <section className="kartu space-y-5 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">Data pemohon</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+              <Icon name="check" className="size-3.5" strokeWidth={2.6} /> Terisi otomatis dari profil
+            </span>
+          </div>
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {[
+              ['Nama pemohon', profil.nama],
+              ['Nomor kontak', profil.telepon],
+              ['Rumah sakit tujuan', profil.rumahSakit?.nama],
+            ].map(([label, nilai]) => (
+              <div key={label} className="rounded-xl bg-stone-50 px-4 py-3">
+                <dt className="text-[13px] font-semibold text-stone-500">{label}</dt>
+                <dd className="mt-0.5 font-semibold text-tinta">{nilai}</dd>
+              </div>
+            ))}
+          </dl>
+          {pilihUrgent}
+        </section>
+      ) : (
       <section className="kartu space-y-5 p-6">
         <h2 className="text-lg font-bold">Data pemohon</h2>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -110,29 +165,13 @@ export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kir
           </Field>
         </div>
         <div className="grid gap-5 md:grid-cols-[minmax(0,300px)_1fr]">
-          <label
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${
-              form.urgent ? 'border-darah-700 bg-darah-700 text-white' : 'border-darah-300 bg-darah-50 hover:border-darah-500'
-            }`}
-          >
-            <input
-              type="checkbox"
-              className="mt-1 size-5 shrink-0 accent-white"
-              checked={Boolean(form.urgent)}
-              onChange={(e) => setForm({ ...form, urgent: e.target.checked })}
-            />
-            <span>
-              <span className="block text-lg leading-tight font-bold">Urgent</span>
-              <span className={`mt-1 block text-[13px] leading-snug ${form.urgent ? 'text-white/90' : 'text-stone-600'}`}>
-                Darurat: darah dibutuhkan hari ini atau besok (H-0 sampai H-1). Permintaan didahulukan di antrian petugas.
-              </span>
-            </span>
-          </label>
+          {pilihUrgent}
           <Field label="Catatan (opsional)" error={errors.catatan}>
             <textarea rows={3} className={kelasInput(errors.catatan)} value={form.catatan ?? ''} onChange={ubah('catatan')} placeholder="Misal: pasien operasi besok pagi" />
           </Field>
         </div>
       </section>
+      )}
 
       <section className="kartu space-y-4 p-6">
         <div className="flex items-center justify-between">

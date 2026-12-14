@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { parseId, validate } from '../lib/validate.js'
 import { permintaanSchema, tolakSchema } from '../schemas/index.js'
-import { loginOpsional, wajibLogin } from '../middleware/auth.js'
+import { wajibLogin } from '../middleware/auth.js'
 import * as service from '../services/permintaanService.js'
 
 const router = Router()
@@ -22,10 +22,10 @@ router.get('/:id', wajibLogin, async (req, res) => {
   res.json(await service.ambilPermintaan(parseId(req.params.id)))
 })
 
-// POST /api/permintaan  (boleh tanpa login: diajukan RS / keluarga pasien)
-router.post('/', loginOpsional, async (req, res) => {
+// POST /api/permintaan  (dicatat petugas; klien mengajukan lewat POST /api/klien/permintaan setelah login)
+router.post('/', wajibLogin, async (req, res) => {
   const input = validate(permintaanSchema, req.body)
-  const data = await service.buatPermintaan(input, req.petugas?.id ?? null)
+  const data = await service.buatPermintaan(input, req.petugas.id)
   res.status(201).json({ message: `Permintaan ${data.kode} berhasil diajukan`, data })
 })
 

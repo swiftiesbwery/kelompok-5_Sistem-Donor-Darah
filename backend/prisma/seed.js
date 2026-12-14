@@ -273,6 +273,20 @@ for (const t of tugasKantong) {
   if (t.permintaanId) alokasi.push({ permintaanId: t.permintaanId, kantongId: k.id, dialokasikanPada: t.waktuAlokasi })
 }
 
+// ---------- akun klien (login di halaman yang sama dengan petugas) ----------
+// Beberapa permintaan lama dihubungkan ke akun klien supaya halaman "Status Permintaan" berisi contoh.
+const KLIEN = [
+  { id: 1, nama: 'Rina Maharani', email: 'rina@darahkita.test', telepon: '081200000000', rumahSakitId: 1, permintaan: [54] },
+  { id: 2, nama: 'Bank Darah RS Sehat Sentosa', email: 'rssehat@darahkita.test', telepon: '081234500001', rumahSakitId: 1, permintaan: [52, 55] },
+]
+for (const k of KLIEN) {
+  for (const id of k.permintaan) permintaan.find((p) => p.id === id).klienId = k.id
+}
+const LOG_KLIEN = new Set(KLIEN.flatMap((k) => k.permintaan))
+for (const l of log) {
+  if (LOG_KLIEN.has(l.permintaanId) && l.keStatus === 'DIAJUKAN') l.keterangan = 'Diajukan melalui akun klien'
+}
+
 // Pendonor terdaftar yang belum pernah donor
 for (let i = 0; i < 24; i++) pendonorBaru(golonganAcak())
 
@@ -280,7 +294,7 @@ for (let i = 0; i < 24; i++) pendonorBaru(golonganAcak())
 async function main() {
   console.log('Mengosongkan tabel...')
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "LogStatus", "AlokasiKantong", "DetailPermintaan", "Permintaan", "Kantong", "Donasi", "Pendonor", "RumahSakit", "GolonganDarah", "Petugas" RESTART IDENTITY CASCADE',
+    'TRUNCATE "LogStatus", "AlokasiKantong", "DetailPermintaan", "Permintaan", "Klien", "Kantong", "Donasi", "Pendonor", "RumahSakit", "GolonganDarah", "Petugas" RESTART IDENTITY CASCADE',
   )
 
   const password = await bcrypt.hash('password123', 10)
@@ -292,6 +306,7 @@ async function main() {
   })
   await prisma.golonganDarah.createMany({ data: GOLONGAN })
   await prisma.rumahSakit.createMany({ data: RUMAH_SAKIT })
+  await prisma.klien.createMany({ data: KLIEN.map(({ permintaan, ...k }) => ({ ...k, password })) })
   await prisma.pendonor.createMany({ data: pendonor.map(({ terakhir, ...p }) => ({ ...p, updatedAt: p.createdAt })) })
   await prisma.donasi.createMany({ data: donasi })
   await prisma.kantong.createMany({ data: kantong })
@@ -301,7 +316,7 @@ async function main() {
   await prisma.logStatus.createMany({ data: log })
 
   // Karena id diisi manual, setel ulang sequence agar insert berikutnya tidak bentrok
-  for (const tabel of ['Petugas', 'GolonganDarah', 'RumahSakit', 'Pendonor', 'Donasi', 'Kantong', 'Permintaan', 'DetailPermintaan', 'LogStatus']) {
+  for (const tabel of ['Petugas', 'Klien', 'GolonganDarah', 'RumahSakit', 'Pendonor', 'Donasi', 'Kantong', 'Permintaan', 'DetailPermintaan', 'LogStatus']) {
     await prisma.$executeRawUnsafe(`SELECT setval(pg_get_serial_sequence('"${tabel}"', 'id'), (SELECT MAX(id) FROM "${tabel}"))`)
   }
 
@@ -309,6 +324,7 @@ async function main() {
   console.log(`✔ ${pendonor.length} pendonor, ${donasi.length} donasi, ${kantong.length} kantong`)
   console.log(`✔ ${permintaan.length} permintaan — Diajukan ${hitung('DIAJUKAN')}, Diverifikasi ${hitung('DIVERIFIKASI')}, Dipenuhi ${hitung('DIPENUHI')}, Selesai ${hitung('SELESAI')}, Ditolak ${hitung('DITOLAK')}`)
   console.log('✔ Login petugas: dewi@darahkita.test / password123')
+  console.log('✔ Login klien  : rina@darahkita.test / password123')
 }
 
 main()

@@ -1,49 +1,15 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { api } from '../lib/api.js'
-import PermintaanForm from '../components/PermintaanForm.jsx'
-import Badge, { GolonganChip, UrgentBadge } from '../components/Badge.jsx'
-import Icon from '../components/Icon.jsx'
+import { Navigate } from 'react-router'
+import { useAuth } from '../context/AuthContext.jsx'
+import { PESAN_PERLU_LOGIN } from '../components/TombolAjukan.jsx'
 
-/** Formulir publik untuk rumah sakit / keluarga pasien (tanpa login) */
+/**
+ * /ajukan (alamat lama formulir publik). Permintaan sekarang wajib login:
+ * klien diarahkan ke formulirnya, petugas ke formulir petugas,
+ * dan yang belum login ke halaman Masuk dengan pesan "Anda perlu login/masuk terlebih dahulu".
+ */
 export default function AjukanPublik() {
-  const [hasil, setHasil] = useState(null)
-
-  async function simpan(payload) {
-    const res = await api('/permintaan', { method: 'POST', body: payload })
-    setHasil(res.data)
-    window.scrollTo({ top: 0 })
-  }
-
-  return (
-    <main className="mx-auto max-w-3xl px-5 pt-4">
-      {hasil ? (
-        <div className="kartu p-8 text-center sm:p-12">
-          <span className="mx-auto grid size-16 place-items-center rounded-full bg-green-100 text-green-700">
-            <Icon name="check" className="size-8" strokeWidth={2.4} />
-          </span>
-          <h1 className="mt-5 text-3xl font-bold">Permintaan terkirim</h1>
-          <p className="mt-2 text-stone-600">Simpan kode berikut. Petugas UDD akan menghubungi nomor kontak Anda.</p>
-          <p className="mt-6 text-3xl font-bold tracking-wider text-darah-700">{hasil.kode}</p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            {hasil.kebutuhan.map((k) => (
-              <GolonganChip key={k.golonganId} kode={k.golongan} jumlah={k.jumlah} />
-            ))}
-            <Badge status={hasil.status} />
-            {hasil.urgent && <UrgentBadge />}
-          </div>
-          <div className="mt-8 flex justify-center gap-3">
-            <button onClick={() => setHasil(null)} className="tombol-garis">Ajukan lagi</button>
-            <Link to="/" className="tombol-utama">Kembali ke beranda</Link>
-          </div>
-        </div>
-      ) : (
-        <>
-          <h1 className="text-3xl font-bold tracking-tight">Ajukan permintaan darah</h1>
-          <p className="mt-2 mb-8 text-stone-600">Untuk rumah sakit atau keluarga pasien. Permintaan akan diverifikasi petugas UDD.</p>
-          <PermintaanForm onSubmit={simpan} />
-        </>
-      )}
-    </main>
-  )
+  const { klien, petugas } = useAuth()
+  if (klien) return <Navigate to="/klien/ajukan" replace />
+  if (petugas) return <Navigate to="/permintaan/baru" replace />
+  return <Navigate to="/masuk" replace state={{ dari: '/klien/ajukan', pesan: PESAN_PERLU_LOGIN }} />
 }

@@ -15,4 +15,6 @@ npm run test:api          # uji skenario (server harus berjalan, data baru di-se
 
 API membaca `DATABASE_URL` Neon yang pooled dari `.env.local` di root proyek. `prisma.config.js` memakai `DATABASE_URL_UNPOOLED` untuk migrasi jika tersedia.
 
-Akun demo: `dewi@darahkita.test` / `password123`
+Akun demo petugas: `dewi@darahkita.test` / `password123`
+
+Akun demo klien (login di halaman yang sama, diarahkan ke `/klien`): `rina@darahkita.test` / `password123`
