@@ -22,12 +22,3 @@ export const STATUS_STOK = {
 }
 
 export const URUTAN_STATUS = ['DIAJUKAN', 'DIVERIFIKASI', 'DIPENUHI', 'SELESAI', 'DITOLAK']
-
-// Warna batang status untuk latar gelap (versi lebih terang dari `warna` di atas)
-export const WARNA_STATUS_GELAP = {
-  DIAJUKAN: '#e0bb55',
-  DIVERIFIKASI: '#7d9be6',
-  DIPENUHI: '#58b378',
-  SELESAI: '#b9b1b0',
-  DITOLAK: '#e0584f',
-}

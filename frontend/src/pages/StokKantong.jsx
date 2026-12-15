@@ -76,8 +76,8 @@ export default function StokKantong() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Stok Kantong</h1>
-          <p className="mt-2 text-white/70">Setiap kantong berasal dari satu donasi. Stok = kantong tersedia yang belum kedaluwarsa.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Stok Kantong</h1>
+          <p className="mt-2 text-stone-500">Setiap kantong berasal dari satu donasi. Stok = kantong tersedia yang belum kedaluwarsa.</p>
         </div>
         <Link to="/donasi/baru" className="tombol-utama px-6 py-3"><Icon name="plus" className="size-5" /> Catat Donasi</Link>
       </div>
@@ -89,22 +89,22 @@ export default function StokKantong() {
             <button
               key={g.id}
               onClick={() => setFilter({ golonganId: aktif ? '' : String(g.id) })}
-              className={`kaca flex flex-col items-center gap-1 px-2 pt-5 pb-3.5 transition hover:bg-white/15 ${aktif ? 'ring-2 ring-[#f6eadf]' : ''}`}
+              className={`kartu flex flex-col items-center gap-1 px-2 pt-5 pb-3.5 transition hover:bg-darah-50 ${aktif ? 'ring-2 ring-darah-500' : ''}`}
             >
               <div className="ayun-kantong origin-top" style={{ animationDelay: `${i * -0.8}s` }}>
                 <KantongKaca kode={g.kode} stok={g.stok} status={g.status} ukuran="kecil" />
               </div>
-              <span className="font-poster mt-1 text-[26px] leading-none text-[#f6eadf]">{g.stok}</span>
-              <span className="text-xs text-white/60">min. {g.stokMinimum}</span>
+              <span className="font-display mt-1 text-[26px] leading-none font-extrabold text-darah-700">{g.stok}</span>
+              <span className="text-xs text-stone-500">min. {g.stokMinimum}</span>
             </button>
           )
         })}
       </div>
 
-      <section className="kaca overflow-hidden">
-        <div className="grid gap-4 border-b border-white/15 p-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <section className="kartu overflow-hidden">
+        <div className="grid gap-4 border-b border-stone-200 p-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="relative">
-            <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-white/50" />
+            <Icon name="search" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400" />
             <input className="input-dasar pl-12" placeholder="Kode kantong atau nama pendonor" value={kataKunci} onChange={(e) => setKataKunci(e.target.value)} />
           </div>
           <select className="input-dasar" value={filter.golonganId} onChange={(e) => setFilter({ golonganId: e.target.value })}>
@@ -130,7 +130,7 @@ export default function StokKantong() {
           <div className={`overflow-x-auto px-6 ${memuat ? 'opacity-50' : ''}`}>
             <table className="w-full min-w-[820px] text-left">
               <thead>
-                <tr className="border-b border-white/20 text-xs font-semibold tracking-wider text-white/60 uppercase">
+                <tr className="border-b border-stone-200 text-xs font-semibold tracking-wider text-stone-500 uppercase">
                   <th className="px-2 py-4">Kode</th>
                   <th className="px-2 py-4">Golongan</th>
                   <th className="px-2 py-4">Pendonor</th>
@@ -142,25 +142,25 @@ export default function StokKantong() {
               </thead>
               <tbody>
                 {hasil.data.map((k) => (
-                  <tr key={k.id} className="border-b border-white/10 transition last:border-0 hover:bg-white/[0.06]">
-                    <td className="px-2 py-3.5 font-bold text-white">{k.kode}</td>
+                  <tr key={k.id} className="border-b border-stone-100 transition last:border-0 hover:bg-stone-50">
+                    <td className="px-2 py-3.5 font-bold">{k.kode}</td>
                     <td className="px-2 py-3.5">
-                      <span className="rounded-lg bg-white/15 px-2 py-1 text-sm font-bold text-[#ffc4bb]">{k.golongan}</span>{' '}
-                      <span className="text-sm text-white/60">{k.volumeMl} ml</span>
+                      <span className="rounded-lg bg-darah-100 px-2 py-1 text-sm font-bold text-darah-700">{k.golongan}</span>{' '}
+                      <span className="text-sm text-stone-500">{k.volumeMl} ml</span>
                     </td>
-                    <td className="px-2 py-3.5 text-white/90">{k.pendonor}</td>
-                    <td className="px-2 py-3.5 text-white/70">{formatTanggal(k.tanggalAmbil)}</td>
-                    <td className="px-2 py-3.5 text-white/90">
+                    <td className="px-2 py-3.5 text-stone-700">{k.pendonor}</td>
+                    <td className="px-2 py-3.5 text-stone-500">{formatTanggal(k.tanggalAmbil)}</td>
+                    <td className="px-2 py-3.5 text-stone-700">
                       {formatTanggal(k.tanggalKedaluwarsa)}
                       {k.status === 'TERSEDIA' && (
-                        <span className={`ml-2 text-sm font-semibold ${k.sisaHari <= 3 ? 'text-[#ffb4a8]' : k.sisaHari <= 7 ? 'text-[#ffd18a]' : 'text-white/60'}`}>({k.sisaHari} hari)</span>
+                        <span className={`ml-2 text-sm font-semibold ${k.sisaHari <= 3 ? 'text-darah-600' : k.sisaHari <= 7 ? 'text-amber-700' : 'text-stone-500'}`}>({k.sisaHari} hari)</span>
                       )}
                     </td>
                     <td className="px-2 py-3.5"><Badge jenis="kantong" status={k.status} /></td>
                     <td className="px-2 py-3.5 text-right">
-                      {k.permintaan && <Link to={`/permintaan/${k.permintaan.id}`} className="text-sm font-semibold text-[#ffc4bb] hover:underline">{k.permintaan.kode}</Link>}
+                      {k.permintaan && <Link to={`/permintaan/${k.permintaan.id}`} className="text-sm font-semibold text-darah-700 hover:underline">{k.permintaan.kode}</Link>}
                       {k.status === 'KEDALUWARSA' && (
-                        <button onClick={() => musnahkan(k)} className="text-sm font-semibold text-[#ffc4bb] hover:underline">Musnahkan</button>
+                        <button onClick={() => musnahkan(k)} className="text-sm font-semibold text-darah-700 hover:underline">Musnahkan</button>
                       )}
                     </td>
                   </tr>
