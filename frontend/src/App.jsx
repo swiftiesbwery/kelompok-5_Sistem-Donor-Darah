@@ -10,6 +10,7 @@ import PermintaanList from './pages/PermintaanList.jsx'
 import PermintaanDetail from './pages/PermintaanDetail.jsx'
 import PermintaanFormPage from './pages/PermintaanFormPage.jsx'
 import StokKantong from './pages/StokKantong.jsx'
+import LabelKantong from './pages/LabelKantong.jsx'
 import PendonorList from './pages/PendonorList.jsx'
 import PendonorFormPage from './pages/PendonorFormPage.jsx'
 import CatatDonasi from './pages/CatatDonasi.jsx'
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/permintaan/:id" element={<PermintaanDetail />} />
         <Route path="/permintaan/:id/ubah" element={<PermintaanFormPage />} />
         <Route path="/stok" element={<StokKantong />} />
+        <Route path="/stok/label" element={<LabelKantong />} />
         <Route path="/pendonor" element={<PendonorList />} />
         <Route path="/pendonor/baru" element={<PendonorFormPage />} />
         <Route path="/pendonor/:id" element={<PendonorFormPage />} />

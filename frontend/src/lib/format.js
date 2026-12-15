@@ -52,3 +52,9 @@ export const inisial = (nama = '') =>
     .map((k) => k[0])
     .join('')
     .toUpperCase()
+
+/** "2026-12" -> "Des" (atau "Des 26" bila denganTahun) */
+export function labelBulan(kunci, denganTahun = false) {
+  const [tahun, bulan] = kunci.split('-').map(Number)
+  return denganTahun ? `${BULAN_PENDEK[bulan - 1]} ${String(tahun).slice(2)}` : BULAN_PENDEK[bulan - 1]
+}

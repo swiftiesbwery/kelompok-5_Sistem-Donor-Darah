@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import Badge, { GolonganChip, UrgentBadge } from '../components/Badge.jsx'
 import KantongKaca from '../components/KantongKaca.jsx'
 import StatCard from '../components/StatCard.jsx'
+import TrenBulanan from '../components/TrenBulanan.jsx'
+import UnduhLaporan from '../components/UnduhLaporan.jsx'
 import { HeroLatar, IlustrasiDarah } from '../components/Hero.jsx'
 import { ErrorAlert, Kosong, Loading } from '../components/StateViews.jsx'
 
@@ -111,6 +113,12 @@ export default function Dashboard() {
           ))}
         </div>
       </section>
+
+      {/* ===== Tren bulanan + unduh laporan ===== */}
+      <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+        <TrenBulanan />
+        <UnduhLaporan />
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
         {/* ===== Permintaan terbaru ===== */}

@@ -79,12 +79,12 @@ export default function AdminLayout() {
   const lokasi = useLocation()
   const [menuTerbuka, setMenuTerbuka] = useState(false)
 
-  if (!petugas) return <Navigate to="/masuk" replace state={{ dari: lokasi.pathname }} />
+  if (!petugas) return <Navigate to="/masuk" replace state={{ dari: lokasi.pathname + lokasi.search }} />
 
   return (
     <>
       <div className="min-h-screen lg:flex">
-        <aside className="hidden w-[272px] shrink-0 border-r border-stone-200/80 bg-white lg:block">
+        <aside className="hidden w-[272px] shrink-0 border-r border-stone-200/80 bg-white lg:block print:hidden">
           <div className="sticky top-0 h-screen overflow-y-auto">
             <Sidebar />
           </div>
@@ -92,7 +92,7 @@ export default function AdminLayout() {
 
         <div className="min-w-0 flex-1">
           {/* Navigasi mobile */}
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-20 flex items-center justify-between border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden print:hidden">
             <Logo to="/dashboard" />
             <button onClick={() => setMenuTerbuka(true)} className="rounded-lg p-2 hover:bg-stone-100" aria-label="Buka menu">
               <Icon name="menu" className="size-6" />
@@ -113,7 +113,9 @@ export default function AdminLayout() {
         </div>
       </div>
 
-      <NotifUrgent />
+      <div className="print:hidden">
+        <NotifUrgent />
+      </div>
     </>
   )
 }
