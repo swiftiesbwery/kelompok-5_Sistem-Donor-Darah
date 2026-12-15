@@ -7,9 +7,9 @@ DarahKita adalah aplikasi web untuk **Unit Donor Darah (UDD)** yang membantu pet
 | No | Nama | NRP | Peran | Kontribusi |
 |:-:|---|---|---|---|
 | 1 | Aura Syahzanani Al Mustofa | 5027251123 | mengatur UI/UX web, mengatur landing page, fitur petugas & database, API dan backend |
-| 2 | Azzahra Fiddien Al Farabi | 5027251021 | build backend, mengatur API, mengatur UI/UX pada fitur login page, debugging  |
+| 2 | Azzahra Fiddien Al Farabi | 5027251021 | build backend, mengatur API, mengatur UI/UX pada fitur login page, ERD  |
 | 3 | Helen Audya Yuniarini| 5027251069 | mengatur fitur klien, database stok darah, mengatur error handling & testing |
-| 4 | Najla Tufailah | 5027251078 | mengatur fitur & UI cek stok darah, database stok darah, melaukan testing |
+| 4 | Najla Tufailah | 5027251078 | mengatur fitur & UI cek stok darah, database stok darah, ERD |
 
 ---
 
@@ -153,7 +153,8 @@ Node.js (ES Modules) · Express 5 · Prisma 7 + `@prisma/adapter-pg` · PostgreS
 
 ## ERD (Entity Relationship Diagram)
 
-![ERD DarahKita](docs/erd.jpg)
+<img width="1600" height="1179" alt="PHOTO-2026-12-14-19-17-49" src="https://github.com/user-attachments/assets/221a4caa-9a4f-4a05-b2fd-4ff2328f394f" />
+
 
 **Catatan desain**
 - Terdapat **11 tabel**: `Petugas`, `Klien`, `RumahSakit`, `GolonganDarah`, `Pendonor`, `Donasi`, `Kantong`, `Permintaan`, `DetailPermintaan`, `AlokasiKantong`, dan `LogStatus`.
