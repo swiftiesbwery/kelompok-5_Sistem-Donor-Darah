@@ -4,7 +4,7 @@ DarahKita adalah aplikasi web untuk **Unit Donor Darah (UDD)** yang membantu pet
 
 ## Kontribusi Anggota
 
-| No | Nama | NIM | Peran | Kontribusi |
+| No | Nama | NRP | Peran | Kontribusi |
 |:-:|---|---|---|---|
 | 1 | Aura Syahzanani Al Mustofa | 5027251123 | mengatur UI/UX web, mengatur landing page, fitur petugas & database, API dan backend |
 | 2 | Azzahra Fiddien Al Farabi | 5027251021 | build backend, mengatur API, mengatur UI/UX pada fitur login page, debugging  |
