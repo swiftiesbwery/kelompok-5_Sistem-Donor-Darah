@@ -14,7 +14,7 @@ const URUTAN = {
   terbaru: [{ tanggalAmbil: 'desc' }, { id: 'desc' }],
 }
 
-const querySchema = z.object({
+export const querySchema = z.object({
   q: z.string().trim().max(50).optional(),
   golonganId: z.coerce.number().int().positive().optional(),
   status: z.enum(FILTER_STATUS).optional(),
@@ -28,9 +28,8 @@ export function statusTampil(k, sekarang = new Date()) {
   return k.status
 }
 
-export async function daftarKantong(queryMentah) {
-  const query = validate(querySchema, queryMentah)
-  const sekarang = new Date()
+/** Filter kantong (dipakai daftar stok dan ekspor CSV supaya hasilnya selalu sama) */
+export function buatWhereKantong(query, sekarang = new Date()) {
   const where = {}
 
   if (query.q) {
@@ -44,6 +43,13 @@ export async function daftarKantong(queryMentah) {
   if (query.status === 'TERSEDIA') Object.assign(where, { status: 'TERSEDIA', tanggalKedaluwarsa: { gt: sekarang } })
   else if (query.status === 'KEDALUWARSA') Object.assign(where, { status: 'TERSEDIA', tanggalKedaluwarsa: { lte: sekarang } })
   else if (query.status) where.status = query.status
+  return where
+}
+
+export async function daftarKantong(queryMentah) {
+  const query = validate(querySchema, queryMentah)
+  const sekarang = new Date()
+  const where = buatWhereKantong(query, sekarang)
 
   const [rows, total] = await Promise.all([
     prisma.kantong.findMany({
@@ -88,4 +94,40 @@ export async function musnahkanKantong(id) {
   }
   const hasil = await prisma.kantong.updateMany({ where: { id, status: 'TERSEDIA' }, data: { status: 'DIMUSNAHKAN' } })
   if (hasil.count === 0) throw new AppError(409, 'Status kantong baru saja berubah')
+}
+
+/**
+ * Data label kantong untuk dicetak (maksimal 100 sekaligus).
+ * Urutan hasil mengikuti urutan id yang diminta.
+ */
+export async function labelKantong(idMentah) {
+  const ids = [...new Set(String(idMentah ?? '').split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0))]
+  if (ids.length === 0) throw new AppError(400, 'Pilih minimal satu kantong untuk dicetak labelnya')
+  if (ids.length > 100) throw new AppError(400, 'Maksimal 100 label sekali cetak')
+
+  const rows = await prisma.kantong.findMany({
+    where: { id: { in: ids } },
+    include: {
+      golongan: { select: { kode: true } },
+      donasi: { select: { pendonor: { select: { nama: true } } } },
+    },
+  })
+  const peta = new Map(rows.map((k) => [k.id, k]))
+  const sekarang = new Date()
+  return {
+    data: ids
+      .filter((id) => peta.has(id))
+      .map((id) => {
+        const k = peta.get(id)
+        return {
+          id: k.id,
+          kode: buatKode(PREFIX.kantong, k.id),
+          golongan: k.golongan.kode,
+          volumeMl: k.volumeMl,
+          tanggalAmbil: k.tanggalAmbil,
+          tanggalKedaluwarsa: k.tanggalKedaluwarsa,
+          status: statusTampil(k, sekarang),
+        }
+      }),
+  }
 }

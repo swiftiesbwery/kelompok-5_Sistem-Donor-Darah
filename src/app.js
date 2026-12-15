@@ -9,10 +9,12 @@ import donasiRoutes from './routes/donasi.routes.js'
 import kantongRoutes from './routes/kantong.routes.js'
 import dashboardRoutes from './routes/dashboard.routes.js'
 import klienRoutes from './routes/klien.routes.js'
+import laporanRoutes from './routes/laporan.routes.js'
 
 const app = express()
 
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }))
+// exposedHeaders: supaya frontend bisa membaca nama file dari Content-Disposition saat unduh CSV
+app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173', exposedHeaders: ['Content-Disposition'] }))
 app.use(express.json())
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', waktu: new Date() }))
@@ -24,6 +26,7 @@ app.use('/api/pendonor', pendonorRoutes)
 app.use('/api/donasi', donasiRoutes)
 app.use('/api/kantong', kantongRoutes)
 app.use('/api/dashboard', dashboardRoutes)
+app.use('/api/laporan', laporanRoutes) // tren bulanan + unduh CSV
 app.use('/api/klien', klienRoutes) // profil, ajukan & status permintaan milik klien
 
 app.use(routeNotFound)
